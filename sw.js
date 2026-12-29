@@ -1,4 +1,4 @@
-const CACHE = 'studio-pro-v2';
+const CACHE = 'studio-pro-v3';
 const ASSETS = ['./', './studios-v2.html', './manifest.json'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
