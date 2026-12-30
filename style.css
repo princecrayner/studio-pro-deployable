@@ -175,3 +175,179 @@ input[type=range]{padding:0; border:0; background:transparent; accent-color:var(
   aside{width:205px; padding:7px}
   .brand span{display:none}
 }
+
+
+
+
+
+
+
+/* Mobile & Tablet Responsive Layer */
+@media (max-width: 760px) {
+  html, body {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  /* Header: compact top row + full-width mode switcher */
+  header {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .brand {
+    margin-right: 2px;
+    font-size: 13px;
+  }
+  .brand span {
+    display: none;
+  }
+  .mode-tabs {
+    order: 10;
+    flex: 1 1 100%;
+    margin: 2px 0 0;
+    width: 100%;
+  }
+  .mode-tabs button {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12px;
+    text-align: center;
+  }
+  #msg {
+    max-width: 140px;
+    font-size: 11px;
+    padding: 2px 7px;
+  }
+
+  /* Tool ribbon: single horizontal thumb-scroll strip */
+  .bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  .bar::-webkit-scrollbar {
+    display: none;
+  }
+  .bar .sep {
+    flex: 0 0 1px;
+    height: 24px;
+    margin: 0 2px;
+  }
+  .bar button {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 11px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  /* Workspace: stage on top, inspector drawer below/collapsible */
+  main {
+    flex-direction: column;
+    min-height: 0;
+  }
+  section {
+    flex: 1 1 auto;
+    min-height: 44dvh;
+  }
+
+  /* Inspector becomes a clean bottom/top sheet instead of a narrow sidebar */
+  aside {
+    order: 2;
+    width: 100%;
+    max-height: 42dvh;
+    flex: 0 0 auto;
+    border-right: 0;
+    border-top: 1px solid var(--ln);
+    padding: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  aside details {
+    margin-bottom: 6px;
+    padding: 6px 8px;
+  }
+  aside label {
+    min-height: 34px;
+    gap: 10px;
+    font-size: 12px;
+  }
+  aside label input,
+  aside label select {
+    width: min(46vw, 150px);
+    min-height: 32px;
+    font-size: 13px; /* prevents iOS/mobile zoom on focus */
+  }
+  aside label input[type="color"] {
+    width: 64px;
+    height: 32px;
+  }
+
+  /* Skin canvas & badge */
+  #sc {
+    background-size: 16px 16px;
+  }
+  .stage-badge {
+    right: 8px;
+    bottom: 8px;
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+
+  /* Movie Editor: keep video visible, wrap transport, enlarge touch handles */
+  #vc {
+    max-height: 28dvh;
+    width: 100%;
+  }
+  .transport {
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px 8px;
+  }
+  .transport button {
+    min-height: 34px;
+    padding: 5px 9px;
+  }
+  .transport input[type="range"] {
+    flex: 1 1 100%;
+    height: 24px;
+  }
+  #tc {
+    min-width: auto;
+    font-size: 11px;
+    margin-left: auto;
+  }
+
+  #tl {
+    height: 176px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tr {
+    height: 56px;
+  }
+  .cl {
+    top: 4px;
+    height: 48px;
+    font-size: 11px;
+    padding: 4px 14px;
+  }
+  .cl i {
+    width: 16px; /* easier trim dragging with a finger */
+  }
+  #ph {
+    height: 100%;
+  }
+}
+
+/* Very small phones (<= 420px): hide secondary header buttons if crowded */
+@media (max-width: 420px) {
+  header button {
+    padding: 5px 7px;
+    font-size: 11px;
+  }
+  .light .tr-label {
+    background: rgba(248, 250, 252, 0.94);
+  }
+}
