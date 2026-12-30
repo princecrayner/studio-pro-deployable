@@ -264,7 +264,7 @@ function render(){
     [[-m+3,-m+3],[s.W+m-8,-m+3],[-m+3,s.H+m-8]].forEach(q=>g.fillRect(q[0],q[1],5,5));
     g.lineWidth=.2; g.beginPath();
     [0,s.W].forEach(x=>[[-m,-s.bleed-1],[s.H+s.bleed+1,s.H+m]].forEach(y=>{g.moveTo(x,y[0]);g.lineTo(x,y[1])}));
-    [0,s.H].forEach(y=>[[-m,-s.bleed-1],[s.W+s.bleed+1,s.W+m]].forEach(x=>{g.moveTo(x,y);g.lineTo(x[1],y)}));
+    [0,s.H].forEach(y=>[[-m,-s.bleed-1],[s.W+s.bleed+1,s.W+m]].forEach(x=>{g.moveTo(x[0],y);g.lineTo(x[1],y)}));
     g.stroke();
   }
   return {c,m};
@@ -535,10 +535,31 @@ function ui(){
   const btn=mode=='S'
     ? 'img:Add image,text:Text,shape:Shape,keys:Generate Cutouts:cut-btn,fillLid:Fill Art to Bleed,pen:Pen Path,sep:,rot:Rot 90°,fx:Flip H,fy:Flip V,mid:Center,dup:Dup,del:Del:danger,fit:Fit,sep:,pdf:Export PDF:primary,svg:Layered SVG,cut:Cut-only SVG,dxf:DXF,png:PNG,spec:Spec'
     : 'import:Import Media:primary,title:Add Title,split:Split,freeze:Snap Frame,dup:Dup,del:Del:danger,sep:,m0:Mute Vid,m1:Mute Ovl,m2:Mute Aud,l0:Lock Vid,l1:Lock Ovl,l2:Lock Aud,sep:,export:Export Video:cut-btn';
-  $('bar').innerHTML=btn.split(',').map(b=>{
-    const[a,n,cls]=b.split(':');
-    return a=='sep'?'<div class="sep"></div>':`<button data-a="${a}" class="${cls||''}">${n}</button>`;
-  }).join('');
+  const ico={
+  import:'M12 5v14M5 12h14', title:'M5 7V4h14v3M12 4v16M9 20h6',
+  split:'M12 3v18M7 8l-4 4 4 4M17 8l4 4-4 4',
+  freeze:'M4 8h4l2-3h4l2 3h4v11H4zM9 13a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+  dup:'M9 9h11v11H9zM5 15H4V4h11v1', del:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
+  sound:'M4 9h4l5-4v14l-5-4H4zM17 8a6 6 0 0 1 0 8',
+  muted:'M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6',
+  locked:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8 0v3',
+  unlocked:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8-1',
+  export:'M12 16V4M7 9l5-5 5 5M4 20h16'
+};
+$('bar').classList.toggle('icons',mode=='V');
+$('bar').innerHTML=btn.split(',').map(b=>{
+  const[a,n,cls]=b.split(':');
+  if(a=='sep') return '<div class="sep"></div>';
+  if(mode!='V') return `<button data-a="${a}" class="${cls||''}">${n}</button>`;
+  let key=a, label=n, on=false;
+  const m=a.match(/^([ml])(\d)$/);
+  if(m){
+    on=!!P.v[m[1]=='m'?'mute':'lock'][m[2]];
+    key=m[1]=='m'?(on?'muted':'sound'):(on?'locked':'unlocked');
+    label=['Video','Overlay','Audio'][m[2]];
+  }
+  return `<button data-a="${a}" class="${cls||''}${on?' on':''}" title="${n}" aria-label="${n}"><svg viewBox="0 0 24 24"><path d="${ico[key]}"/></svg><span>${label}</span></button>`;
+}).join('');
   $('side').innerHTML='';
   const list=mode=='S'?P.sk.items:P.v.clips, o=list.find(q=>q.id==sel[0]);
   if(mode=='S'){
@@ -631,7 +652,7 @@ function act(a){
   else if(a=='export') exportVideo();
   else if(a=='stop') stop();
 }
-document.addEventListener('click',e=>{const a=e.target.dataset.a;if(a)act(a)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
 $('mS').onclick=()=>{stop();mode='S';sel=[];ui()};
 $('mV').onclick=()=>{mode='V';sel=[];ui()};
 $('seek').oninput=e=>{stop();T=+e.target.value;draw()};

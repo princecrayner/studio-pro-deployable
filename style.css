@@ -297,10 +297,9 @@ input[type=range]{padding:0; border:0; background:transparent; accent-color:var(
   }
 
   /* Movie Editor: keep video visible, wrap transport, enlarge touch handles */
-  #vc {
-    max-height: 28dvh;
-    width: 100%;
-  }
+  #V{min-height:0; overflow-y:auto}
+  #vc{flex:0 0 auto; width:100%; height:30dvh; min-height:180px; margin:0; object-fit:contain}
+  
   .transport {
     flex-wrap: wrap;
     gap: 6px;
@@ -321,7 +320,7 @@ input[type=range]{padding:0; border:0; background:transparent; accent-color:var(
   }
 
   #tl {
-    height: 176px;
+    height:160px
     -webkit-overflow-scrolling: touch;
   }
   .tr {
@@ -339,6 +338,10 @@ input[type=range]{padding:0; border:0; background:transparent; accent-color:var(
   #ph {
     height: 100%;
   }
+  
+  #V .transport, #tl{flex:none}
+  #V:not([hidden]) ~ aside, main:has(#V:not([hidden])) aside{max-height:28dvh}
+
 }
 
 /* Very small phones (<= 420px): hide secondary header buttons if crowded */
@@ -350,4 +353,25 @@ input[type=range]{padding:0; border:0; background:transparent; accent-color:var(
   .light .tr-label {
     background: rgba(248, 250, 252, 0.94);
   }
+}
+
+
+.bar.icons button{flex-direction:column; justify-content:center; gap:2px; min-width:58px; font-size:10px}
+.bar.icons svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.bar.icons button.on{color:var(--cut); border-color:var(--cut)}
+
+@media (max-width:760px){
+  body:has(#V:not([hidden])) > .bar{order:2}
+  main{min-height:0; overflow:hidden}
+  #V{flex:1 1 0; min-height:0; overflow:hidden}
+  #vc{flex:1 1 0; width:100%; height:0; min-height:0; margin:0}
+  #V .transport, #tl{flex:none}
+  #V .transport{flex-wrap:nowrap; gap:6px; padding:4px 8px}
+  #V .transport input[type=range]{flex:1 1 0; min-width:0}
+  #V #zm{flex:0 0 60px}
+  #tc{min-width:0; margin:0; white-space:nowrap}
+  #tl{height:148px; overflow-x:auto; overflow-y:hidden}
+  .tr{height:42px}
+  .cl{top:3px; height:36px}
+  main:has(#V:not([hidden])) aside{height:20dvh; max-height:20dvh}
 }
