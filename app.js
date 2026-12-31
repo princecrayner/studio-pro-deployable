@@ -328,7 +328,9 @@ function frame(){
   const cv=$('vc'), v=P.v, [rw,rh]=v.res.split('x').map(Number);
   const W=rec?rw:720, H=Math.round(W*rh/rw);
   if(cv.width!=W||cv.height!=H){cv.width=W;cv.height=H}
-  const g=cv.getContext('2d'); g.fillStyle='#000'; g.fillRect(0,0,W,H);
+  const g=cv.getContext('2d');
+  const hold=playing&&v.clips.some(c=>c.kind=='video'&&T>=c.start&&T<c.start+c.dur&&(media(c).el.seeking||media(c).el.readyState<2));
+  if(!hold){g.fillStyle='#000';g.fillRect(0,0,W,H)}
   const on=c=>T>=c.start&&T<c.start+c.dur,
         talk=v.clips.some(c=>on(c)&&c.track==0&&c.kind=='video'&&c.vol>0&&!v.mute[0]);
   Object.keys(M).forEach(id=>{
@@ -342,8 +344,8 @@ function frame(){
     if(gain){
       const want=c.in+t*c.speed;
       el.playbackRate=c.speed;
-      if(Math.abs(el.currentTime-want)>(playing?.3:.04)&&!el.seeking) el.currentTime=want;
-      if(playing&&el.paused) el.play().catch(()=>{});
+      if(Math.abs(el.currentTime-want)>(playing?1:.04)&&!el.seeking) el.currentTime=want;
+      if(playing&&el.paused&&!el.ended) el.play().catch(()=>{});
       if(!playing) el.pause();
       gain.gain.value=v.mute[c.track]?0:c.vol*fi*fo*(c.track==2&&talk?v.duck:1);
     }
@@ -357,14 +359,15 @@ function frame(){
       cinema:'contrast(1.18) saturate(1.15) brightness(.95)',
       teal:'hue-rotate(-10deg) saturate(1.25) contrast(1.1)'
     }[c.look]||'';
+    if(c.exp!=1||c.con!=1||c.sat!=1||c.blur||look)
     g.filter=`brightness(${c.exp}) contrast(${c.con}) saturate(${c.sat}) blur(${c.blur||0}px) ${look}`;
     if(c.kind=='text'){
-      const y=H*(.5+c.y/100), s=H*.065*c.scale,
-            x=W*c.x/100+W*.08-(1-clamp(t*3,0,1))*W*.18;
+      const x=W*(.5+c.x/100), y=H*(.5+c.y/100), s=H*.065*c.scale;
       g.font=`bold ${s}px sans-serif`;
+      g.textAlign='center'; g.textBaseline='middle';
       const tw=g.measureText(c.text).width;
       g.fillStyle='rgba(0,0,0,.68)';
-      g.fillRect(x-s*.4,y-s*.9,tw+s*.8,s*1.35);
+      g.fillRect(x-tw/2-s*.4,y-s*.7,tw+s*.8,s*1.4);
       g.fillStyle=c.tcol||'#ffffff';
       g.fillText(c.text,x,y);
     } else {
@@ -400,7 +403,10 @@ function chroma(el,w,h,tol){
 }
 function loop(now){
   if(!playing) return;
-  T+=Math.min(.1,(now-last)/1000); last=now;
+  const c=P.v.clips.find(c=>c.kind=='video'&&T>=c.start&&T<c.start+c.dur), el=c&&M[c.id]&&M[c.id].el;
+  if(el&&!el.paused&&!el.seeking&&!el.ended&&el.readyState>2) T=Math.max(T,c.start+(el.currentTime-c.in)/c.speed);
+  else T+=Math.min(.1,(now-last)/1000);
+  last=now;
   if(rec) say('Exporting '+Math.round(100*T/TOT())+'%');
   if(T>=TOT()){T=TOT()-.001;frame();return stop()}
   frame(); requestAnimationFrame(loop);
@@ -546,11 +552,12 @@ function ui(){
   unlocked:'M6 11h12v9H6zM8 11V8a4 4 0 0 1 8-1',
   export:'M12 16V4M7 9l5-5 5 5M4 20h16'
 };
-$('bar').classList.toggle('icons',mode=='V');
+const mob=mode=='V'&&matchMedia('(max-width:760px)').matches;
+$('bar').classList.toggle('icons',mob);
 $('bar').innerHTML=btn.split(',').map(b=>{
   const[a,n,cls]=b.split(':');
   if(a=='sep') return '<div class="sep"></div>';
-  if(mode!='V') return `<button data-a="${a}" class="${cls||''}">${n}</button>`;
+  if(!mob) return `<button data-a="${a}" class="${cls||''}">${n}</button>`;
   let key=a, label=n, on=false;
   const m=a.match(/^([ml])(\d)$/);
   if(m){
@@ -635,7 +642,7 @@ function act(a){
   else if(a=='png') render().c.toBlob(b=>dl('print-ready-skin.png',b,'image/png'));
   else if(a=='dxf') dxf();
   else if(a=='spec') spec();
-  else if(a=='title'){newClip({kind:'text',text:'Title Overlay',track:1,y:32});commit()}
+  else if(a=='title'){newClip({kind:'text',text:'Title Overlay',track:1,y:0});commit()}
   else if(a=='freeze') snapFrame();
   else if(a=='split'){
     cur.forEach(c=>{
@@ -736,6 +743,7 @@ onkeydown=e=>{
   }
 };
 onresize=draw;
+matchMedia('(max-width:760px)').onchange=ui;
 
 function start(){
   hist=[JSON.stringify(P)]; hi=0; ui(); act('fit');
