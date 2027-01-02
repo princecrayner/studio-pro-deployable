@@ -4,18 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0f172a">
-<meta name="description" content="Offline-capable Laptop Skin & Sticker Cut Studio + Multi-Track Movie Editor">
-<title>Skin & Movie Studio Pro</title>
+<meta name="description" content="Offline skin cut studio, banner maker and movie editor">
+<title>Kroma</title>
 <link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="studio.css">
 </head>
 <body>
 <header>
-  <div class="brand"><i>S</i><span>Studio Pro</span></div>
-  <div class="mode-tabs">
-    <button id="mS">Skin Studio</button>
-    <button id="mV">Movie Editor</button>
-  </div>
+  <div class="brand"><i>K</i><span>Kroma</span></div>
+  <div class="mode-tabs"><button id="mS">Skin</button><button id="mV">Movie</button></div>
   <button data-a="undo" title="Ctrl+Z">Undo</button>
   <button data-a="redo" title="Ctrl+Y">Redo</button>
   <button data-a="panel">Panel</button>
@@ -24,17 +23,13 @@
   <button data-a="backup">Back up</button>
   <button data-a="open">Restore</button>
   <button data-a="reset" class="danger">New</button>
+  <button data-a="exp" class="primary">Export</button>
   <span id="msg"></span>
 </header>
-
 <div class="bar" id="bar"></div>
-
 <main>
   <aside id="side"></aside>
-  <section id="S">
-    <canvas id="sc"></canvas>
-    <div class="stage-badge" id="sbadge">1:1 mm • Wheel to zoom • Drag canvas to pan</div>
-  </section>
+  <section id="S"><canvas id="sc"></canvas><div class="stage-badge" id="sbadge"></div></section>
   <section id="V" hidden>
     <canvas id="vc"></canvas>
     <div class="transport">
@@ -48,9 +43,8 @@
     <div id="tl"></div>
   </section>
 </main>
-
 <input type="file" id="file" hidden multiple>
-
 <script src="app.js" defer></script>
+<script src="studio.js" defer></script>
 </body>
 </html>

@@ -1,8 +1,1 @@
-{
-  "name": "Skin & Movie Studio Pro",
-  "short_name": "Studio Pro",
-  "start_url": "./studios-v2.html",
-  "display": "standalone",
-  "background_color": "#0d1117",
-  "theme_color": "#0f172a"
-}
+{"name":"Kroma","short_name":"Kroma","start_url":"./index.html","scope":"./","display":"standalone","background_color":"#0d1117","theme_color":"#0f172a","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23ff007f'/%3E%3Ctext x='256' y='360' font-size='300' text-anchor='middle' fill='white' font-family='sans-serif'%3EK%3C/text%3E%3C/svg%3E","sizes":"any","type":"image/svg+xml"}]}
